@@ -177,6 +177,10 @@ public class Main {
                     case 8:
                         userField[iStep][jStep] = Cell.NEARMINES8;
                         break;
+                    case 9:
+                        userField[iStep][jStep] = Cell.NEARMINES9;
+                        break;
+
                     default:
                         System.out.println("шо");
                 }
