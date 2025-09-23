@@ -25,20 +25,6 @@ public class Main {
         }
     }
 
-
-//    enum Status{
-//        LOOSE("ты проебал. у тебя ничего не получилось, как всегда"),
-//        WIN("тебе повезло"),
-//        NOT_ENDED("")
-//        ;
-//
-//        String value;
-//        Status(String value) {
-//            this.value = value;
-//        }
-//    }
-
-
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         Random random = new Random();
@@ -46,8 +32,6 @@ public class Main {
         Cell[][] userField, deFactoField;
         boolean win = false;
         boolean loose = false;
-
-//        Status status = Status.NOT_ENDED;
 
         int counterFlag, counterMines, fieldsize, nearMines;
         counterMines = 10;
@@ -84,8 +68,7 @@ public class Main {
             deFactoField[iMines][jMines] = Cell.MINES;
         }
 
-
-
+        int squareLeft = fieldsize * fieldsize;
         System.out.println("Поле сапера" + "\n");
         for (int i = 0; i < fieldsize; i++) {
             for (int j = 0; j < fieldsize; j++) {
@@ -93,9 +76,9 @@ public class Main {
             }
             System.out.println();
         }
-
         int hod = 0;
         while (!loose && !win) {
+            squareLeft--;
             hod++;
 
             int iStep = random.nextInt(0, fieldsize);
@@ -103,6 +86,18 @@ public class Main {
             int y = iStep + 1;
             int x = jStep + 1;
             System.out.print("вы выбрали " + y + " и " + x + "\n");
+
+            if(squareLeft <= 10) {
+                System.out.println("Ход №" + hod);
+                System.out.println("тебе повезло");
+                for (int i = 0; i < fieldsize; i++) {
+                    for (int j = 0; j < fieldsize; j++) {
+                        System.out.print(userField[i][j].value + " ");
+                    }
+                    System.out.println();
+                }
+                win = true;
+            }
 
             if (deFactoField[iStep][jStep] != Cell.MINES) {
                 int amonggMines=0;
@@ -200,7 +195,7 @@ public class Main {
             }
             if (deFactoField[iStep][jStep] == Cell.MINES) {
                 System.out.println("Ход №" + hod);
-                System.out.println("проеб");
+                System.out.println("проигрыш");
                 userField[iStep][jStep] = Cell.FATAL;
                 for (int i = 0; i < fieldsize; i++) {
                     for (int j = 0; j < fieldsize; j++) {
@@ -208,9 +203,8 @@ public class Main {
                     }
                     System.out.println();
                 }
-                ;
 
-                System.out.println("Вот все поле: ");
+                System.out.println("Вот где были мины: ");
                 for (int i = 0; i < fieldsize; i++) {
                     for (int j = 0; j < fieldsize; j++) {
                         System.out.print(deFactoField[i][j].value + " ");
