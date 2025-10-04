@@ -25,194 +25,196 @@ public class Main {
         }
     }
 
+
+
+    static Cell[][] placeMinesOnField(int counterMines, Random random, int fieldSize, Cell[][] realField) {
+        for (int i = 0; i < counterMines; counterMines--) {
+            int iMines, jMines;
+
+            do {
+                iMines = random.nextInt(0, fieldSize);
+                jMines = random.nextInt(0, fieldSize);
+            } while (realField[iMines][jMines] != Cell.EMPTY);
+            realField[iMines][jMines] = Cell.MINES;
+        }
+        return realField;
+    }
+
+    static int checkNearMines(Cell[][] realField, int iStep, int jStep, Cell[][] userField, int fieldSize) {
+        int amonggMines = 0;
+        if (realField[iStep][jStep] != Cell.MINES) {
+
+            if (iStep - 1 <= 0 && jStep - 1 <= 0) { //если 0 0
+                if (realField[iStep][jStep + 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep + 1][jStep] == Cell.MINES) amonggMines++;
+                if (realField[iStep + 1][jStep + 1] == Cell.MINES) amonggMines++;
+            } else if (iStep + 1 > fieldSize && jStep + 1 > fieldSize) {     //если макс макс
+                if (realField[iStep][jStep - 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep - 1][jStep] == Cell.MINES) amonggMines++;
+                if (realField[iStep - 1][jStep - 1] == Cell.MINES) amonggMines++;
+            } else if (iStep + 1 > fieldSize && jStep + 1 <= fieldSize && jStep - 1 >= 0) { // если y больше, а х идеален
+                if (realField[iStep - 1][jStep] == Cell.MINES) amonggMines++;
+                if (realField[iStep][jStep + 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep][jStep - 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep - 1][jStep + 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep - 1][jStep - 1] == Cell.MINES) amonggMines++;
+            } else if (iStep + 1 <= fieldSize && iStep - 1 >= 0 && jStep + 1 > fieldSize) { //если y идеал, а x больше
+                if (realField[iStep - 1][jStep] == Cell.MINES) amonggMines++;
+                if (realField[iStep][jStep - 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep + 1][jStep] == Cell.MINES) amonggMines++;
+                if (realField[iStep + 1][jStep - 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep - 1][jStep - 1] == Cell.MINES) amonggMines++;
+            } else if (iStep + 1 <= fieldSize && iStep - 1 >= 0 && jStep - 1 < 0) { //если y идеал, а х меньше
+                if (realField[iStep - 1][jStep] == Cell.MINES) amonggMines++;
+                if (realField[iStep][jStep + 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep + 1][jStep] == Cell.MINES) amonggMines++;
+                if (realField[iStep + 1][jStep + 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep - 1][jStep + 1] == Cell.MINES) amonggMines++;
+            } else if (iStep - 1 < 0 && jStep - 1 >= 0 && jStep + 1 <= fieldSize) { // если y меньше, а х идеал
+                if (realField[iStep][jStep + 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep + 1][jStep] == Cell.MINES) amonggMines++;
+                if (realField[iStep + 1][jStep + 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep + 1][jStep - 1] == Cell.MINES) amonggMines++;
+            } else {
+                if (realField[iStep - 1][jStep] == Cell.MINES) amonggMines++;
+                if (realField[iStep][jStep + 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep][jStep - 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep + 1][jStep] == Cell.MINES) amonggMines++;
+                if (realField[iStep + 1][jStep + 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep + 1][jStep - 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep - 1][jStep + 1] == Cell.MINES) amonggMines++;
+                if (realField[iStep - 1][jStep - 1] == Cell.MINES) amonggMines++;
+            }
+        }
+        return amonggMines;
+    }
+
+    static void printField(Cell[][] field, int fieldSize) {
+        for (int i = 0; i < fieldSize; i++) {
+            for (int j = 0; j < fieldSize; j++) {
+                System.out.print(field[i][j].value + " ");
+            }
+            System.out.println();
+        }
+    }
+
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         Random random = new Random();
 
-        Cell[][] userField, deFactoField;
+        Cell[][] userField, realField;
         boolean win = false;
         boolean loose = false;
 
-        int counterFlag, counterMines, fieldsize, nearMines;
+        int counterFlag, counterMines, fieldSize;
         counterMines = 10;
         counterFlag = 10;
 
         System.out.print("Введите размер поля (не меньшее 9): ");
 
-        fieldsize = scanner.nextInt();
+        fieldSize = scanner.nextInt();
 
-        while (fieldsize < 9) {
-            fieldsize = scanner.nextInt();
+        while (fieldSize < 9) {
+            fieldSize = scanner.nextInt();
         }
 
-        userField = new Cell[fieldsize+1][fieldsize+1];
-        deFactoField = new Cell[fieldsize+1][fieldsize+1];
+        userField = new Cell[fieldSize+1][fieldSize+1];
+        realField = new Cell[fieldSize+1][fieldSize+1];
 
-        counterFlag = counterMines = fieldsize;
+        counterFlag = counterMines;
 
-        for (int i = 0; i < fieldsize; i++) {
-            for (int j = 0; j < fieldsize; j++) {
+        for (int i = 0; i < fieldSize; i++) {
+            for (int j = 0; j < fieldSize; j++) {
                 userField[i][j] = Cell.INITIAL;
-                deFactoField[i][j] = Cell.EMPTY;
+                realField[i][j] = Cell.EMPTY;
             }
         }
         System.out.flush();
 //
-        for (int i = 0; i < counterMines; i++) {
-            int iMines, jMines;
 
-            do {
-                iMines = random.nextInt(0, fieldsize);
-                jMines = random.nextInt(0, fieldsize);
-            } while (deFactoField[iMines][jMines] != Cell.EMPTY);
-            deFactoField[iMines][jMines] = Cell.MINES;
-        }
+        realField = placeMinesOnField(counterMines, random, fieldSize, realField);
 
-        int squareLeft = fieldsize * fieldsize;
+        int squareLeft = fieldSize * fieldSize;
         System.out.println("Поле сапера" + "\n");
-        for (int i = 0; i < fieldsize; i++) {
-            for (int j = 0; j < fieldsize; j++) {
-                System.out.print(userField[i][j].value + " ");
-            }
-            System.out.println();
-        }
+        printField(userField, fieldSize);
+
         int hod = 0;
+        int iStep = 0;
+        int jStep = 0;
         while (!loose && !win) {
-            squareLeft--;
+
             hod++;
 
-            int iStep = random.nextInt(0, fieldsize);
-            int jStep = random.nextInt(0, fieldsize);
+            iStep = random.nextInt(1, fieldSize);
+            jStep = random.nextInt(1, fieldSize);
             int y = iStep + 1;
             int x = jStep + 1;
             System.out.print("вы выбрали " + y + " и " + x + "\n");
 
-            if(squareLeft <= 10) {
+            if (squareLeft <= 10) {
                 System.out.println("Ход №" + hod);
                 System.out.println("тебе повезло");
-                for (int i = 0; i < fieldsize; i++) {
-                    for (int j = 0; j < fieldsize; j++) {
-                        System.out.print(userField[i][j].value + " ");
-                    }
-                    System.out.println();
-                }
+                printField(userField, fieldSize);
                 win = true;
             }
 
-            if (deFactoField[iStep][jStep] != Cell.MINES) {
-                int amonggMines=0;
-
-                if (iStep - 1 <= 0 && jStep - 1 <= 0) { //если 0 0
-                    if (deFactoField[iStep][jStep + 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep + 1][jStep] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep + 1][jStep + 1] == Cell.MINES) amonggMines++;
-                } else if (iStep + 1 > fieldsize && jStep + 1 > fieldsize) {     //если макс макс
-                    if (deFactoField[iStep][jStep - 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep - 1][jStep] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep - 1][jStep - 1] == Cell.MINES) amonggMines++;
-                } else if (iStep + 1 > fieldsize && jStep + 1 <= fieldsize && jStep - 1 >= 0) { // если y больше, а х идеален
-                    if (deFactoField[iStep - 1][jStep] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep][jStep + 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep][jStep - 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep - 1][jStep + 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep - 1][jStep - 1] == Cell.MINES) amonggMines++;
-                } else if (iStep + 1 <= fieldsize && iStep - 1 >= 0 && jStep + 1 > fieldsize) { //если y идеал, а x больше
-                    if (deFactoField[iStep - 1][jStep] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep][jStep - 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep + 1][jStep] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep + 1][jStep - 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep - 1][jStep - 1] == Cell.MINES) amonggMines++;
-                } else if (iStep + 1 <= fieldsize && iStep - 1 >= 0 && jStep - 1 < 0) { //если y идеал, а х меньше
-                    if (deFactoField[iStep - 1][jStep] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep][jStep + 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep + 1][jStep] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep + 1][jStep + 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep - 1][jStep + 1] == Cell.MINES) amonggMines++;
-                } else if (iStep - 1 < 0 && jStep - 1 >= 0 && jStep + 1 <= fieldsize) { // если y меньше, а х идеал
-                    if (deFactoField[iStep][jStep + 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep + 1][jStep] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep + 1][jStep + 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep + 1][jStep - 1] == Cell.MINES) amonggMines++;
-                } else {
-                    if (deFactoField[iStep - 1][jStep] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep][jStep + 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep][jStep - 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep + 1][jStep] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep + 1][jStep + 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep + 1][jStep - 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep - 1][jStep + 1] == Cell.MINES) amonggMines++;
-                    if (deFactoField[iStep - 1][jStep - 1] == Cell.MINES) amonggMines++;
-                }
-
-                switch (amonggMines) {
-                    case 0:
-                        userField[iStep][jStep] = Cell.EMPTY;
-                        break;
-                    case 1:
-                        userField[iStep][jStep] = Cell.NEARMINES1;
-                        break;
-                    case 2:
-                        userField[iStep][jStep] = Cell.NEARMINES2;
-                        break;
-                    case 3:
-                        userField[iStep][jStep] = Cell.NEARMINES3;
-                        break;
-                    case 4:
-                        userField[iStep][jStep] = Cell.NEARMINES4;
-                        break;
-                    case 5:
-                        userField[iStep][jStep] = Cell.NEARMINES5;
-                        break;
-                    case 6:
-                        userField[iStep][jStep] = Cell.NEARMINES6;
-                        break;
-                    case 7:
-                        userField[iStep][jStep] = Cell.NEARMINES7;
-                        break;
-                    case 8:
-                        userField[iStep][jStep] = Cell.NEARMINES8;
-                        break;
-                    case 9:
-                        userField[iStep][jStep] = Cell.NEARMINES9;
-                        break;
-
-                    default:
-                        System.out.println("шо");
-                }
-
-                System.out.println(amonggMines);
+            int amonggMines = checkNearMines(realField, iStep, jStep, userField, fieldSize);
 
 
-                System.out.println("Ход №" + hod);
-                for (int i = 0; i < fieldsize; i++) {
-                    for (int j = 0; j < fieldsize; j++) {
+            switch (amonggMines) {
+                case 0:
+                    userField[iStep][jStep] = Cell.EMPTY;
+                    break;
+                case 1:
+                    userField[iStep][jStep] = Cell.NEARMINES1;
+                    break;
+                case 2:
+                    userField[iStep][jStep] = Cell.NEARMINES2;
+                    break;
+                case 3:
+                    userField[iStep][jStep] = Cell.NEARMINES3;
+                    break;
+                case 4:
+                    userField[iStep][jStep] = Cell.NEARMINES4;
+                    break;
+                case 5:
+                    userField[iStep][jStep] = Cell.NEARMINES5;
+                    break;
+                case 6:
+                    userField[iStep][jStep] = Cell.NEARMINES6;
+                    break;
+                case 7:
+                    userField[iStep][jStep] = Cell.NEARMINES7;
+                    break;
+                case 8:
+                    userField[iStep][jStep] = Cell.NEARMINES8;
+                    break;
+                case 9:
+                    userField[iStep][jStep] = Cell.NEARMINES9;
+                    break;
 
-                        System.out.print(userField[i][j].value + " ");
-                    }
-                    System.out.println();
-                }
-
+                default:
+                    System.out.println("шо");
             }
-            if (deFactoField[iStep][jStep] == Cell.MINES) {
+
+            System.out.println(amonggMines);
+
+
+            System.out.println("Ход №" + hod);
+            printField(userField, fieldSize);
+
+            if (realField[iStep][jStep] == Cell.MINES) {
                 System.out.println("Ход №" + hod);
                 System.out.println("проигрыш");
                 userField[iStep][jStep] = Cell.FATAL;
-                for (int i = 0; i < fieldsize; i++) {
-                    for (int j = 0; j < fieldsize; j++) {
-                        System.out.print(userField[i][j].value + " ");
-                    }
-                    System.out.println();
-                }
+                printField(userField, fieldSize);
 
                 System.out.println("Вот где были мины: ");
-                for (int i = 0; i < fieldsize; i++) {
-                    for (int j = 0; j < fieldsize; j++) {
-                        System.out.print(deFactoField[i][j].value + " ");
-                    }
-                    System.out.println();
-                }
+                printField(realField, fieldSize);
                 loose = true;
             }
+
         }
+
     }
 }
